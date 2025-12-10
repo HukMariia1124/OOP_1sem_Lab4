@@ -1,0 +1,63 @@
+﻿<Window x:Class="FiguresWPF.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Фігури WPF" Width="900" Height="600"
+        KeyDown="Window_KeyDown">
+
+    <Window.Resources>
+        <Style TargetType="{x:Type Button}">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="Background" Value="#b8ccf2"/>
+        </Style>
+        <Style TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="20"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Canvas Name="DrawCanvas" Background="White"/>
+
+        <Expander Header="Редагування фігури"
+          HorizontalAlignment="Right"
+          Margin="10"
+          FontSize="20"
+          FontWeight="Bold"
+          ExpandDirection="Down">
+            <StackPanel Background="#b8ccf2">
+                <TextBlock Text="Колір:"/>
+                <ComboBox Name="ColorPicker" SelectionChanged="ColorPicker_Changed">
+                    <ComboBoxItem Content="Червоний" Tag="#e66060"/>
+                    <ComboBoxItem Content="Жовтий" Tag="#e6cf60"/>
+                    <ComboBoxItem Content="Зелений" Tag="#60e67b"/>
+                    <ComboBoxItem Content="Синій" Tag="#6b60e6"/>
+                    <ComboBoxItem Content="Фіолетовий" Tag="#ae60e6"/>
+                </ComboBox>
+
+                <TextBlock Text="Розмір:" Margin="0 10 0 0"/>
+                <Slider Name="SizeSlider"
+                    Minimum="0.3"
+                    Maximum="3"
+                    Value="1"
+                    ValueChanged="SizeSlider_Changed"/>
+
+                <TextBlock Text="Швидкість:" Margin="0 10 0 0"/>
+                <Slider Name="SpeedSlider"
+                Minimum="0.2"
+                Maximum="5"
+                Value="1"
+                ValueChanged="SpeedSlider_Changed"/>
+            </StackPanel>
+        </Expander>
+
+        <StackPanel Orientation="Horizontal"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Margin="10">
+            <Button Content="Додати коло" Click="AddCircle_Click" Margin="5"/>
+            <Button Content="Додати квадрат" Click="AddSquare_Click" Margin="5"/>
+            <Button Content="Додати ромб" Click="AddRhomb_Click" Margin="5"/>
+        </StackPanel>
+    </Grid>
+</Window>
