@@ -17,7 +17,7 @@
     </Window.Resources>
 
     <Grid>
-        <Canvas Name="DrawCanvas" Background="White"/>
+        <Canvas Name="DrawCanvas" Background="White" MouseLeftButtonDown="MyCanvas_MouseLeftButtonDown"/>
 
         <Expander Header="Редагування фігури"
           HorizontalAlignment="Right"

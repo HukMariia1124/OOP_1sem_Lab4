@@ -50,56 +50,26 @@ public abstract class Figure
         UpdatePosition();
     }
 
-    public async Task BounceDeform(string axis, double speed)
-    {
-
-        double intensity = Math.Min(0.5, speed / (8.0 * Math.Sqrt(Size)));
-
-        double targetX = 1;
-        double targetY = 1;
-
-        if (axis == "X")
-        {
-            targetX = 1 - intensity;
-            targetY = 1 + intensity;
-        }
-        else
-        {
-            targetX = 1 + intensity;
-            targetY = 1 - intensity;
-        }
-
-        // squash
-        for (int i = 0; i < 5; i++)
-        {
-            BounceScale.ScaleX = Lerp(BounceScale.ScaleX, targetX, 0.5);
-            BounceScale.ScaleY = Lerp(BounceScale.ScaleY, targetY, 0.5);
-            await Task.Delay(10);
-        }
-
-        // stretch back
-        for (int i = 0; i < 5; i++)
-        {
-            BounceScale.ScaleX = Lerp(BounceScale.ScaleX, 1, 0.5);
-            BounceScale.ScaleY = Lerp(BounceScale.ScaleY, 1, 0.5);
-            await Task.Delay(10);
-        }
-    }
-
-
-    private double Lerp(double a, double b, double t) => a + (b - a) * t;
-
-    public void UpdatePosition()
-    {
-        Canvas.SetLeft(Shape, X);
-        Canvas.SetTop(Shape, Y);
-    }
 
     public void ApplyAppearance()
     {
         Shape.Fill = FillColor;
+
         ApplySize();
         UpdatePosition();
+    }
+    protected void ApplySize()
+    {
+        BaseScale.ScaleX = Size;
+        BaseScale.ScaleY = Size;
+    }
+    public void UpdatePosition()
+    {
+        double left = X - (Shape.Width / 2.0);
+        double top = Y - (Shape.Height / 2.0);
+
+        Canvas.SetLeft(Shape, left);
+        Canvas.SetTop(Shape, top);
     }
 
     public async Task MoveLoop()
@@ -119,35 +89,76 @@ public abstract class Figure
         }
     }
 
+
     private void BounceFromWalls()
     {
-        double width = canvas.ActualWidth;
-        double height = canvas.ActualHeight;
+        double canvasWidth = canvas.ActualWidth;
+        double canvasHeight = canvas.ActualHeight;
 
-        double w = Shape.Width * BaseScale.ScaleX;
-        double h = Shape.Height * BaseScale.ScaleY;
+        double halfShapeWidth = (Shape.Width * BaseScale.ScaleX) / 2.0;
+        double halfShapeHeight = (Shape.Height * BaseScale.ScaleY) / 2.0;
 
-        // Бокові стінки
-        if (X <= 0 || X + w >= width)
+        // 1. Ліва стінка
+        if (X - halfShapeWidth <= 0)
         {
-            double speed = Math.Abs(DX * SpeedMultiplier);
-
-            _ = BounceDeform("X", speed);   // 🔥 deform
-            DX = -DX;                       // відскок
+            X = halfShapeWidth; // Жорстка корекція, щоб не застрягло в стіні
+            _ = BounceDeform("X", Math.Abs(DX * SpeedMultiplier));
+            DX = -DX;
+        }
+        // 2. Права стінка
+        else if (X + halfShapeWidth >= canvasWidth)
+        {
+            X = canvasWidth - halfShapeWidth; // Корекція
+            _ = BounceDeform("X", Math.Abs(DX * SpeedMultiplier));
+            DX = -DX;
         }
 
-        // Верх/низ
-        if (Y <= 0 || Y + h >= height)
+        // 3. Верхня стінка
+        if (Y - halfShapeHeight <= 0)
         {
-            double speed = Math.Abs(DY * SpeedMultiplier);
-
-            _ = BounceDeform("Y", speed);
+            Y = halfShapeHeight;
+            _ = BounceDeform("Y", Math.Abs(DY * SpeedMultiplier));
+            DY = -DY;
+        }
+        // 4. Нижня стінка
+        else if (Y + halfShapeHeight >= canvasHeight)
+        {
+            Y = canvasHeight - halfShapeHeight;
+            _ = BounceDeform("Y", Math.Abs(DY * SpeedMultiplier));
             DY = -DY;
         }
     }
-    protected void ApplySize()
+    public async Task BounceDeform(string axis, double speed)
     {
-        BaseScale.ScaleX = Size;
-        BaseScale.ScaleY = Size;
+        double intensity = Math.Min(0.5, speed / (8.0 * Math.Sqrt(Size)));
+
+        double targetX = 1;
+        double targetY = 1;
+
+        if (axis == "X")
+        {
+            targetX = 1 - intensity;
+            targetY = 1 + intensity;
+        }
+        else
+        {
+            targetX = 1 + intensity;
+            targetY = 1 - intensity;
+        }
+
+        for (int i = 0; i < 5; i++)
+        {
+            BounceScale.ScaleX = Lerp(BounceScale.ScaleX, targetX, 0.5);
+            BounceScale.ScaleY = Lerp(BounceScale.ScaleY, targetY, 0.5);
+            await Task.Delay(10);
+        }
+
+        for (int i = 0; i < 5; i++)
+        {
+            BounceScale.ScaleX = Lerp(BounceScale.ScaleX, 1, 0.5);
+            BounceScale.ScaleY = Lerp(BounceScale.ScaleY, 1, 0.5);
+            await Task.Delay(10);
+        }
     }
+    private double Lerp(double a, double b, double t) => a + (b - a) * t;
 }

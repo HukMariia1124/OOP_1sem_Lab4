@@ -12,6 +12,7 @@ namespace FiguresWPF
         List<Figure> figures = new();
         Figure selectedFigure = null;
 
+
         public MainWindow()
         {
             InitializeComponent();
@@ -44,6 +45,7 @@ namespace FiguresWPF
                         break;
                     }
                 }
+                e.Handled = true;
             };
 
             await fig.MoveLoop();
@@ -121,6 +123,13 @@ namespace FiguresWPF
 
             selectedFigure.SpeedMultiplier = SpeedSlider.Value;
         }
-
+        private void MyCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (selectedFigure != null)
+            {
+                selectedFigure.Shape.Stroke = Brushes.Black;
+                selectedFigure = null;
+            }
+        }
     }
 }
